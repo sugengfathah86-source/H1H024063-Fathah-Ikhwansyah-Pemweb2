@@ -1,0 +1,16 @@
+# Environment & rahasia
+.env
+*.env
+!.env.example
+!.env.testing
+
+# Dependensi & hasil build
+node_modules/
+vendor/
+dist/
+bin/api.exe
+*.exe
+
+# Cache & log
+.phpunit.result.cache
+*.log

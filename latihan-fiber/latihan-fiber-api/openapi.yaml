@@ -1,0 +1,467 @@
+openapi: 3.0.3
+info:
+  title: API Praktikum Pemrograman Web II
+  description: Layanan pengelolaan data mahasiswa (implementasi Fiber v3)
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api
+    description: Server pengembangan Fiber
+  - url: https://api.contoh.ac.id/fiber/api
+    description: Server produksi di belakang Nginx
+security:
+  - bearerAuth: []
+paths:
+  /status:
+    get:
+      summary: Memeriksa status layanan
+      security: []
+      responses:
+        '200':
+          description: Layanan aktif
+  /auth/registrasi:
+    post:
+      summary: Mendaftarkan pengguna baru (peran awal mahasiswa)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputRegistrasi'
+      responses:
+        '201':
+          description: Registrasi berhasil
+        '422':
+          $ref: '#/components/responses/GagalValidasi'
+  /auth/login:
+    post:
+      summary: Masuk dan menerima token JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputLogin'
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HasilLogin'
+        '401':
+          description: Email atau kata sandi tidak sesuai
+        '422':
+          $ref: '#/components/responses/GagalValidasi'
+        '429':
+          description: Terlalu banyak percobaan login
+  /auth/profil:
+    get:
+      summary: Menampilkan profil pengguna yang sedang login
+      responses:
+        '200':
+          description: Profil pengguna
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+  /auth/segarkan:
+    post:
+      summary: Menerbitkan token baru dari token yang masih berlaku
+      responses:
+        '200':
+          description: Token baru diterbitkan
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+  /auth/logout:
+    post:
+      summary: Mencabut token yang sedang dipakai
+      responses:
+        '200':
+          description: Token dicabut
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+  /program-studi:
+    get:
+      summary: Menampilkan program studi beserta jumlah mahasiswa
+      responses:
+        '200':
+          description: Daftar program studi
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+  /mahasiswa:
+    get:
+      summary: Menampilkan daftar mahasiswa
+      parameters:
+        - name: cari
+          in: query
+          schema:
+            type: string
+        - name: angkatan
+          in: query
+          schema:
+            type: integer
+        - name: halaman
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_halaman
+          in: query
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+      responses:
+        '200':
+          description: Daftar mahasiswa berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DaftarMahasiswa'
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+    post:
+      summary: Menambah data mahasiswa (peran admin atau dosen)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputMahasiswa'
+      responses:
+        '201':
+          description: Data berhasil dibuat
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+        '403':
+          $ref: '#/components/responses/Terlarang'
+        '422':
+          $ref: '#/components/responses/GagalValidasi'
+  /mahasiswa/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdPath'
+    get:
+      summary: Menampilkan satu data mahasiswa
+      responses:
+        '200':
+          description: Data ditemukan
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+    put:
+      summary: Memperbarui data mahasiswa (peran admin atau dosen)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputMahasiswa'
+      responses:
+        '200':
+          description: Data berhasil diperbarui
+        '403':
+          $ref: '#/components/responses/Terlarang'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+    delete:
+      summary: Menghapus data mahasiswa secara soft delete (peran admin)
+      responses:
+        '200':
+          description: Data berhasil dihapus
+        '403':
+          $ref: '#/components/responses/Terlarang'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+  /mahasiswa/{id}/pulihkan:
+    parameters:
+      - $ref: '#/components/parameters/IdPath'
+    put:
+      summary: Memulihkan data mahasiswa yang dihapus (peran admin)
+      responses:
+        '200':
+          description: Data berhasil dipulihkan
+        '403':
+          $ref: '#/components/responses/Terlarang'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+  /matakuliah:
+    get:
+      summary: Menampilkan daftar matakuliah
+      parameters:
+        - name: cari
+          in: query
+          schema:
+            type: string
+        - name: halaman
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_halaman
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Daftar matakuliah berhasil diambil
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+    post:
+      summary: Menambah matakuliah (peran admin atau dosen)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputMatakuliah'
+      responses:
+        '201':
+          description: Matakuliah berhasil dibuat
+        '403':
+          $ref: '#/components/responses/Terlarang'
+        '422':
+          $ref: '#/components/responses/GagalValidasi'
+  /matakuliah/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdPath'
+    get:
+      summary: Menampilkan satu matakuliah
+      responses:
+        '200':
+          description: Data ditemukan
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+    put:
+      summary: Memperbarui matakuliah (peran admin atau dosen)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputMatakuliah'
+      responses:
+        '200':
+          description: Data berhasil diperbarui
+        '403':
+          $ref: '#/components/responses/Terlarang'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+    delete:
+      summary: Menghapus matakuliah (peran admin)
+      responses:
+        '200':
+          description: Data berhasil dihapus
+        '403':
+          $ref: '#/components/responses/Terlarang'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdPath:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+  responses:
+    TidakTerautentikasi:
+      description: Token tidak ada, tidak valid, kedaluwarsa, atau sudah dicabut
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GalatUmum'
+    Terlarang:
+      description: Peran pengguna tidak berwenang
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GalatUmum'
+    TidakDitemukan:
+      description: Data tidak ditemukan
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GalatUmum'
+    GagalValidasi:
+      description: Data yang dikirim tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GalatValidasi'
+  schemas:
+    GalatUmum:
+      type: object
+      properties:
+        sukses:
+          type: boolean
+          example: false
+        pesan:
+          type: string
+    GalatValidasi:
+      type: object
+      properties:
+        sukses:
+          type: boolean
+          example: false
+        pesan:
+          type: string
+          example: Data yang dikirim tidak valid
+        galat:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                example: nim
+              pesan:
+                type: string
+                example: NIM harus diawali huruf H diikuti angka
+    InputRegistrasi:
+      type: object
+      required: [nama, email, kata_sandi]
+      properties:
+        nama:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Fajar Nugroho
+        email:
+          type: string
+          format: email
+        kata_sandi:
+          type: string
+          minLength: 8
+    InputLogin:
+      type: object
+      required: [email, kata_sandi]
+      properties:
+        email:
+          type: string
+          format: email
+        kata_sandi:
+          type: string
+    HasilLogin:
+      type: object
+      properties:
+        sukses:
+          type: boolean
+        pesan:
+          type: string
+        data:
+          type: object
+          properties:
+            pengguna:
+              type: object
+              properties:
+                id:
+                  type: integer
+                nama:
+                  type: string
+                email:
+                  type: string
+                peran:
+                  type: string
+            token:
+              type: string
+            tipe:
+              type: string
+              example: Bearer
+    MetaHalaman:
+      type: object
+      properties:
+        halaman:
+          type: integer
+        per_halaman:
+          type: integer
+        total:
+          type: integer
+        total_halaman:
+          type: integer
+    Mahasiswa:
+      type: object
+      properties:
+        id:
+          type: integer
+        program_studi_id:
+          type: integer
+        nim:
+          type: string
+        nama:
+          type: string
+        email:
+          type: string
+        angkatan:
+          type: integer
+        ipk:
+          type: number
+          format: float
+        aktif:
+          type: boolean
+    DaftarMahasiswa:
+      type: object
+      properties:
+        sukses:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mahasiswa'
+        meta:
+          $ref: '#/components/schemas/MetaHalaman'
+    InputMahasiswa:
+      type: object
+      required: [program_studi_id, nim, nama, email, angkatan]
+      properties:
+        program_studi_id:
+          type: integer
+          example: 1
+        nim:
+          type: string
+          pattern: '^H[0-9]+$'
+          example: H125001
+        nama:
+          type: string
+          example: Eko Saputra
+        email:
+          type: string
+          format: email
+        angkatan:
+          type: integer
+          minimum: 2000
+          maximum: 2100
+          example: 2025
+        ipk:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 4
+          example: 3.55
+        aktif:
+          type: boolean
+    InputMatakuliah:
+      type: object
+      required: [program_studi_id, kode, nama, sks, semester]
+      properties:
+        program_studi_id:
+          type: integer
+          example: 1
+        kode:
+          type: string
+          example: TK2101
+        nama:
+          type: string
+          example: Pemrograman Web II
+        sks:
+          type: integer
+          example: 3
+        semester:
+          type: integer
+          example: 5

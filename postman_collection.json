@@ -1,0 +1,276 @@
+{
+  "info": {
+    "name": "API Praktikum Pemrograman Web II",
+    "description": "Koleksi Postman Proyek Akhir Pemrograman Web II (Laravel 13 & Fiber v3)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Status Layanan",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["status"]
+        }
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fajar Nugroho\",\n  \"email\": \"fajar@example.com\",\n  \"password\": \"Rahasia123\",\n  \"password_confirmation\": \"Rahasia123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "    pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Profil Pengguna",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/profil",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "profil"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Program Studi",
+      "item": [
+        {
+          "name": "Mahasiswa per Program Studi",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/program-studi/1/mahasiswa",
+              "host": ["{{baseUrl}}"],
+              "path": ["program-studi", "1", "mahasiswa"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mahasiswa",
+      "item": [
+        {
+          "name": "Daftar Mahasiswa",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mahasiswa?per_halaman=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["mahasiswa"],
+              "query": [
+                { "key": "per_halaman", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tambah Mahasiswa",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"program_studi_id\": 1,\n  \"nim\": \"H1A125001\",\n  \"nama\": \"Eko Saputra\",\n  \"email\": \"eko@example.com\",\n  \"angkatan\": 2025,\n  \"ipk\": 3.55\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/mahasiswa",
+              "host": ["{{baseUrl}}"],
+              "path": ["mahasiswa"]
+            }
+          }
+        },
+        {
+          "name": "Detail Mahasiswa",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mahasiswa/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["mahasiswa", "1"]
+            }
+          }
+        },
+        {
+          "name": "Perbarui Mahasiswa",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"program_studi_id\": 1,\n  \"nim\": \"H1A125001\",\n  \"nama\": \"Eko Saputra Updated\",\n  \"email\": \"eko@example.com\",\n  \"angkatan\": 2025,\n  \"ipk\": 3.75\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/mahasiswa/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["mahasiswa", "1"]
+            }
+          }
+        },
+        {
+          "name": "Hapus Mahasiswa",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mahasiswa/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["mahasiswa", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Matakuliah",
+      "item": [
+        {
+          "name": "Daftar Matakuliah",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/matakuliah?per_halaman=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["matakuliah"],
+              "query": [
+                { "key": "per_halaman", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tambah Matakuliah",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"program_studi_id\": 1,\n  \"kode\": \"TK2101\",\n  \"nama\": \"Pemrograman Web II\",\n  \"sks\": 3,\n  \"semester\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/matakuliah",
+              "host": ["{{baseUrl}}"],
+              "path": ["matakuliah"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

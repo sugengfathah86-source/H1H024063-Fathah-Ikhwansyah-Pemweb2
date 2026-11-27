@@ -1,0 +1,395 @@
+openapi: 3.0.3
+info:
+  title: API Praktikum Pemrograman Web II
+  description: Layanan pengelolaan data mahasiswa
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8000/api
+    description: Server pengembangan Laravel
+  - url: http://localhost:3000/api
+    description: Server pengembangan Fiber
+paths:
+  /status:
+    get:
+      summary: Memeriksa status layanan
+      security: []
+      responses:
+        '200':
+          description: Layanan aktif
+  /auth/register:
+    post:
+      summary: Mendaftarkan pengguna baru
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputRegistrasi'
+      responses:
+        '201':
+          description: Registrasi berhasil
+        '422':
+          description: Data gagal validasi
+  /auth/login:
+    post:
+      summary: Masuk dan menerima token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputLogin'
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HasilLogin'
+        '401':
+          description: Email atau kata sandi tidak sesuai
+        '422':
+          description: Data gagal validasi
+        '429':
+          description: Terlalu banyak percobaan login
+  /auth/profil:
+    get:
+      summary: Menampilkan profil pengguna yang sedang login
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profil pengguna
+        '401':
+          description: Belum terautentikasi
+  /auth/logout:
+    post:
+      summary: Mencabut token yang sedang dipakai
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Token dicabut
+        '401':
+          description: Belum terautentikasi
+  /mahasiswa:
+    get:
+      summary: Menampilkan daftar mahasiswa
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cari
+          in: query
+          schema:
+            type: string
+        - name: angkatan
+          in: query
+          schema:
+            type: integer
+        - name: per_halaman
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Daftar mahasiswa berhasil diambil
+        '401':
+          description: Belum terautentikasi
+    post:
+      summary: Menambah data mahasiswa
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputMahasiswa'
+      responses:
+        '201':
+          description: Data berhasil dibuat
+        '401':
+          description: Belum terautentikasi
+        '403':
+          description: Peran tidak berwenang
+        '422':
+          description: Data gagal validasi
+  /mahasiswa/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Menampilkan satu data mahasiswa
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Data ditemukan
+        '404':
+          description: Data tidak ditemukan
+    put:
+      summary: Memperbarui data mahasiswa
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputMahasiswa'
+      responses:
+        '200':
+          description: Data berhasil diperbarui
+        '403':
+          description: Peran tidak berwenang
+        '404':
+          description: Data tidak ditemukan
+    delete:
+      summary: Menghapus data mahasiswa (soft delete)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Data berhasil dihapus
+        '403':
+          description: Peran tidak berwenang
+        '404':
+          description: Data tidak ditemukan
+  /mahasiswa/{id}/pulihkan:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      summary: Memulihkan data mahasiswa yang dihapus
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Data berhasil dipulihkan
+        '403':
+          description: Peran tidak berwenang
+        '404':
+          description: Data tidak ditemukan
+  /matakuliah:
+    get:
+      summary: Menampilkan daftar matakuliah
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cari
+          in: query
+          schema:
+            type: string
+        - name: halaman
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_halaman
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Daftar matakuliah berhasil diambil
+        '401':
+          description: Belum terautentikasi
+    post:
+      summary: Menambah matakuliah
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputMatakuliah'
+      responses:
+        '201':
+          description: Matakuliah berhasil dibuat
+        '403':
+          description: Peran tidak berwenang
+        '422':
+          description: Data gagal validasi
+  /matakuliah/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Menampilkan satu matakuliah
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Data ditemukan
+        '404':
+          description: Data tidak ditemukan
+    put:
+      summary: Memperbarui matakuliah
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputMatakuliah'
+      responses:
+        '200':
+          description: Data berhasil diperbarui
+        '403':
+          description: Peran tidak berwenang
+        '404':
+          description: Data tidak ditemukan
+    delete:
+      summary: Menghapus matakuliah
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Data berhasil dihapus
+        '403':
+          description: Peran tidak berwenang
+        '404':
+          description: Data tidak ditemukan
+  /program-studi/{id}/mahasiswa:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Menampilkan mahasiswa berdasarkan program studi
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Daftar mahasiswa per program studi
+        '401':
+          description: Belum terautentikasi
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    InputRegistrasi:
+      type: object
+      required:
+        - name
+        - email
+        - password
+        - password_confirmation
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          example: Fajar Nugroho
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        password_confirmation:
+          type: string
+    InputLogin:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    HasilLogin:
+      type: object
+      properties:
+        sukses:
+          type: boolean
+        pesan:
+          type: string
+        data:
+          type: object
+          properties:
+            pengguna:
+              type: object
+              properties:
+                id:
+                  type: integer
+                nama:
+                  type: string
+                email:
+                  type: string
+                peran:
+                  type: string
+            token:
+              type: string
+    InputMahasiswa:
+      type: object
+      required:
+        - program_studi_id
+        - nim
+        - nama
+        - email
+        - angkatan
+      properties:
+        program_studi_id:
+          type: integer
+          example: 1
+        nim:
+          type: string
+          example: H1A125001
+        nama:
+          type: string
+          example: Eko Saputra
+        email:
+          type: string
+          format: email
+        angkatan:
+          type: integer
+          example: 2025
+        ipk:
+          type: number
+          format: float
+          example: 3.55
+    InputMatakuliah:
+      type: object
+      required:
+        - program_studi_id
+        - kode
+        - nama
+        - sks
+        - semester
+      properties:
+        program_studi_id:
+          type: integer
+          example: 1
+        kode:
+          type: string
+          example: TK2101
+        nama:
+          type: string
+          example: Pemrograman Web II
+        sks:
+          type: integer
+          example: 3
+        semester:
+          type: integer
+          example: 5

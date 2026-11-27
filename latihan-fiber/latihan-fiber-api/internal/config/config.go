@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/joho/godotenv"
 )
@@ -19,6 +20,7 @@ type Konfigurasi struct {
 	DbSandi      string
 	JwtSecret    string
 	JwtTtlMenit  int
+	CorsOrigins  []string
 }
 
 func Muat() Konfigurasi {
@@ -41,7 +43,22 @@ func Muat() Konfigurasi {
 		DbSandi:      ambil("DB_PASS", ""),
 		JwtSecret:    ambil("JWT_SECRET", "rahasia-bawaan"),
 		JwtTtlMenit:  ttl,
+		CorsOrigins:  daftarDariTeks(ambil("CORS_ORIGINS", "http://localhost:5173")),
 	}
+}
+
+func daftarDariTeks(teks string) []string {
+	hasil := []string{}
+
+	for _, bagian := range strings.Split(teks, ",") {
+		bersih := strings.TrimSpace(bagian)
+
+		if bersih != "" {
+			hasil = append(hasil, bersih)
+		}
+	}
+
+	return hasil
 }
 
 func ambil(kunci string, bawaan string) string {
